@@ -1,5 +1,5 @@
 import express from 'express';
-import { Server } from 'http';
+import type { Server } from 'http';
 import path from 'path';
 import fs from 'fs';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -26,13 +26,13 @@ const BLOCKED_PATHS_UNIX = [
 ];
 
 export class ServerManager {
-    private static instance: ServerManager;
+    private static instance: ServerManager | undefined;
     private app: express.Express;
     private server: Server | null = null;
     private wss: WebSocketServer | null = null;
-    private port: number = 0;
-    private activeActions: Map<string, { type: 'direct' | 'file', content: string }> = new Map();
-    private activeConnections: Map<string, WebSocket> = new Map();
+    private port = 0;
+    private activeActions = new Map<string, { type: 'direct' | 'file', content: string }>();
+    private activeConnections = new Map<string, WebSocket>();
     private connectionListeners: ((actionId: string, isConnected: boolean) => void)[] = [];
 
     private constructor() {
@@ -100,9 +100,7 @@ export class ServerManager {
     }
 
     public static getInstance(): ServerManager {
-        if (!ServerManager.instance) {
-            ServerManager.instance = new ServerManager();
-        }
+        ServerManager.instance ??= new ServerManager();
         return ServerManager.instance;
     }
 
@@ -111,7 +109,7 @@ export class ServerManager {
     }
 
     private notifyConnectionChange(actionId: string, isConnected: boolean) {
-        this.connectionListeners.forEach(listener => listener(actionId, isConnected));
+        this.connectionListeners.forEach(listener => { listener(actionId, isConnected); });
     }
 
     private setupRoutes() {
@@ -121,8 +119,9 @@ export class ServerManager {
             const actionId = req.params.actionId;
             const data = this.activeActions.get(actionId);
 
-            if (!data || data.type !== 'file') {
-                return res.status(404).send('Action not found or not a file-based action.');
+            if (data?.type !== 'file') {
+                res.status(404).send('Action not found or not a file-based action.');
+                return;
             }
 
             // Get the base directory of the HTML file
@@ -133,7 +132,8 @@ export class ServerManager {
 
             // Security check: ensure the path is safe
             if (!this.isStaticPathSafe(requestedFile, baseDir)) {
-                return res.status(403).send('Access denied.');
+                res.status(403).send('Access denied.');
+                return;
             }
 
             const fullPath = path.resolve(baseDir, requestedFile);
@@ -146,18 +146,20 @@ export class ServerManager {
             const data = this.activeActions.get(actionId);
 
             if (!data) {
-                return res.status(404).send('Action not found or content not configured.');
+                res.status(404).send('Action not found or content not configured.');
+                return;
             }
 
-            let htmlContent = '';
+            let htmlContent: string;
             let baseDir = '';
 
             if (data.type === 'direct') {
                 htmlContent = data.content;
-            } else if (data.type === 'file') {
+            } else {
                 // Security check: validate the file path
                 if (!this.isPathSafe(data.content)) {
-                    return res.status(403).send('Access denied: Invalid or unsafe file path.');
+                    res.status(403).send('Access denied: Invalid or unsafe file path.');
+                    return;
                 }
 
                 try {
@@ -165,7 +167,8 @@ export class ServerManager {
                     baseDir = path.dirname(data.content);
                 } catch (error) {
                     console.error('Error reading file:', error);
-                    return res.status(500).send('Error reading file.');
+                    res.status(500).send('Error reading file.');
+                    return;
                 }
             }
 
@@ -235,15 +238,14 @@ export class ServerManager {
         }
 
         return new Promise((resolve, reject) => {
-            this.server = this.app.listen(0, () => {
-                const addr = this.server?.address();
+            const server = this.app.listen(0, () => {
+                const addr = server.address();
                 if (addr && typeof addr !== 'string') {
                     this.port = addr.port;
                     console.log(`Server started on port ${this.port}`);
                     
                     // Initialize WebSocket Server
-                    // Note: this.server is guaranteed to be non-null here since we're in the listen callback
-                    this.wss = new WebSocketServer({ server: this.server! });
+                    this.wss = new WebSocketServer({ server });
                     this.wss.on('connection', (ws, req) => {
                         const url = new URL(req.url || '', `http://localhost:${this.port}`);
                         const actionId = url.searchParams.get('actionId');
@@ -264,6 +266,7 @@ export class ServerManager {
                     reject(new Error('Failed to get server port'));
                 }
             });
+            this.server = server;
         });
     }
 
@@ -277,12 +280,12 @@ export class ServerManager {
 
     public hasConnection(actionId: string): boolean {
         const ws = this.activeConnections.get(actionId);
-        return !!ws && ws.readyState === WebSocket.OPEN;
+        return ws?.readyState === WebSocket.OPEN;
     }
 
     public closeWindow(actionId: string) {
         const ws = this.activeConnections.get(actionId);
-        if (ws && ws.readyState === WebSocket.OPEN) {
+        if (ws?.readyState === WebSocket.OPEN) {
             ws.send('close');
             ws.close();
             this.activeConnections.delete(actionId);

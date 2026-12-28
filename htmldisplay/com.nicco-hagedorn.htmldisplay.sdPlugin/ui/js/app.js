@@ -28,7 +28,7 @@ window.updateSourceVisibility = function(eventOrValue) {
 
     if (!directInputGroup || !fileInputGroup) return;
 
-    let source = null;
+    let source;
 
     // Handle different ways the value might come in
     if (typeof eventOrValue === 'string') {
@@ -59,7 +59,7 @@ window.updateWindowModeVisibility = function(eventOrValue) {
 
     if (!popupSizeGroup) return;
 
-    let mode = null;
+    let mode;
 
     if (typeof eventOrValue === 'string') {
         mode = eventOrValue;

@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+package-lock.json
+*.sdPlugin/bin/
+*.sdPlugin/logs/
+# Sample content and planning notes stay as written.
+*.html
+*.md

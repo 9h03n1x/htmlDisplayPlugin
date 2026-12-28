@@ -1,4 +1,5 @@
-import streamDeck, { action, KeyDownEvent, SingletonAction, WillAppearEvent, DidReceiveSettingsEvent, SendToPluginEvent } from "@elgato/streamdeck";
+import type { KeyDownEvent, WillAppearEvent, DidReceiveSettingsEvent, SendToPluginEvent } from "@elgato/streamdeck";
+import streamDeck, { action, SingletonAction } from "@elgato/streamdeck";
 
 // Define JsonValue type locally since it's not exported from @elgato/streamdeck
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -8,10 +9,10 @@ import { ImageGenerator } from "../utils/ImageGenerator";
 import { marked } from 'marked';
 
 type MarkdownSettings = {
-    sourceType: 'direct' | 'file';
+    sourceType?: 'direct' | 'file';
     markdownContent?: string;
     filePath?: string;
-    windowMode: 'popup' | 'browser';
+    windowMode?: 'popup' | 'browser';
     windowWidth?: string;
     windowHeight?: string;
     theme?: 'light' | 'dark';
@@ -21,17 +22,19 @@ type MarkdownSettings = {
 export class MarkdownAction extends SingletonAction<MarkdownSettings> {
     
     private listenerInitialized = false;
-    private settingsCache: Map<string, MarkdownSettings> = new Map();
+    private settingsCache = new Map<string, MarkdownSettings>();
 
     private ensureListener() {
         if (this.listenerInitialized) return;
         this.listenerInitialized = true;
 
         const server = ServerManager.getInstance();
-        server.onConnectionChange(async (actionId: string, connected: boolean) => {
+        server.onConnectionChange((actionId, connected) => {
             const settings = this.settingsCache.get(actionId);
             if (settings) {
-                await this.updateImage(actionId, settings, connected);
+                this.updateImage(actionId, settings, connected).catch((error: unknown) => {
+                    console.error("[MarkdownAction] Failed to update the key image:", error);
+                });
             }
         });
     }
@@ -140,14 +143,9 @@ export class MarkdownAction extends SingletonAction<MarkdownSettings> {
 
     private async updateImage(actionId: string, settings: MarkdownSettings, connected?: boolean) {
         // Use the ImageGenerator with the rendered HTML content
-        const image = await ImageGenerator.generatePreview('direct', this.convertMarkdownToHtml(settings), connected ?? false);
+        const image = ImageGenerator.generatePreview('direct', this.convertMarkdownToHtml(settings), connected ?? false);
 
-        // @ts-ignore
-        for (const action of streamDeck.actions) {
-            if (action.id === actionId) {
-                await action.setImage(image);
-            }
-        }
+        await streamDeck.actions.getActionById(actionId)?.setImage(image);
     }
 }
 

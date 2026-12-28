@@ -2,9 +2,11 @@ import * as cheerio from 'cheerio';
 import fs from 'fs';
 import path from 'path';
 
+// TODO: Replace this static class with plain functions.
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ImageGenerator {
     
-    public static async generatePreview(type: 'direct' | 'file', content: string, isOpen: boolean = false): Promise<string> {
+    public static generatePreview(type: 'direct' | 'file', content: string, isOpen = false): string {
         let html = '';
         let basePath = '';
 

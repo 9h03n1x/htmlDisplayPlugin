@@ -13,4 +13,4 @@ streamDeck.actions.registerAction(new DisplayAction());
 streamDeck.actions.registerAction(new MarkdownAction());
 
 // Finally, connect to the Stream Deck.
-streamDeck.connect();
+await streamDeck.connect();
