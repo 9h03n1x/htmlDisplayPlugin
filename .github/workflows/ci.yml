@@ -29,13 +29,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 20 # The Node.js version that manifest.json requests.
+          node-version: 24 # The Node.js version that manifest.json requests.
           cache: npm
           cache-dependency-path: htmldisplay/package-lock.json
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm test # Builds the plugin first, because a test starts the built plugin.
       - run: npm run validate

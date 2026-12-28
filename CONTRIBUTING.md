@@ -2,7 +2,7 @@
 
 ## Set up
 
-You need Node.js 20.19 or later. You need the Stream Deck software 7.0 or later to run the plugin.
+You need Node.js 24. You need the Stream Deck software 7.1 or later to run the plugin.
 
 ```sh
 cd htmldisplay
