@@ -39,7 +39,7 @@
 	"Icon": "imgs/plugin/marketplace",
 	"SDKVersion": 3,
 	"Software": {
-		"MinimumVersion": "7.1"
+		"MinimumVersion": "7.6"
 	},
 	"OS": [
 		{

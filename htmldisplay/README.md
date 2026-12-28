@@ -29,7 +29,7 @@ If the key shows an alert, the selected file is missing or no file is selected.
 
 ## Requirements
 
-* Stream Deck 7.1 or later
+* Stream Deck 7.6 or later
 * Windows 10 or later, or macOS 12 or later
 
 ## Smart Previews
