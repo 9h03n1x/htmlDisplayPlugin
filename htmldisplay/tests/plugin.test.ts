@@ -9,7 +9,7 @@ type Message = { event: string; context?: string; payload?: { image?: string } }
 
 const PLUGIN_DIR = path.resolve(import.meta.dirname, "../com.nicco-hagedorn.htmldisplay.sdPlugin");
 const INFO = {
-	application: { font: "", language: "en", platform: "windows", platformVersion: "10", version: "7.6.0" },
+	application: { font: "", language: "en", platform: "windows", platformVersion: "10", version: "8.0.0" },
 	plugin: { uuid: "com.nicco-hagedorn.htmldisplay", version: "1.0.0" },
 	devicePixelRatio: 1,
 	colors: {},

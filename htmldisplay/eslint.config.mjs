@@ -24,7 +24,7 @@ export default tseslint.config(
 			"@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }]
 		}
 	},
-	{ files: ["*.mjs"], languageOptions: { globals: globals.node } },
+	{ files: ["*.mjs", "scripts/*.mjs"], languageOptions: { globals: globals.node } },
 	{ files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs", globals: globals.node } },
 	{ files: [`${sdPlugin}/ui/**/*.js`], languageOptions: { sourceType: "script", globals: globals.browser } },
 	prettier
