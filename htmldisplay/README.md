@@ -18,6 +18,20 @@ This plugin allows you to display custom HTML content in a minimalist popup wind
     *   Choose **Window Mode**.
 3.  Press the key to open the content.
 
+## Show Markdown
+
+The **Show Markdown** action shows Markdown text or a Markdown file in a light or a dark theme.
+Code blocks get colors when you write the language after the opening marks, for example ` ```js `.
+
+## Window modes
+
+| Setting          | Windows                                                  | macOS           |
+| ---------------- | -------------------------------------------------------- | --------------- |
+| Minimalist Popup | Chrome or Edge window without tabs, in the selected size | Default browser |
+| Default Browser  | Default browser                                          | Default browser |
+
+If Chrome and Edge are not available, the popup mode uses the default browser.
+
 ## Linked files
 
 A local HTML file can load stylesheets, scripts and images from its folder and from the subfolders.
