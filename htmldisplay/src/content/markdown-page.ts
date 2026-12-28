@@ -1,5 +1,6 @@
-import { marked } from "marked";
+import { Marked } from "marked";
 import { toSvgDataUrl } from "../preview/svg";
+import { createCodeStyles, renderCode } from "./code-colors";
 import { createFilePage } from "./html-page";
 import type { Page } from "./page";
 
@@ -9,6 +10,8 @@ const COLORS = {
 	dark: { background: "#1e1e1e", text: "#f0f0f0", code: "#2d2d2d", border: "#444" },
 	light: { background: "#ffffff", text: "#333333", code: "#f4f4f4", border: "#ddd" }
 } as const;
+
+const markdownParser = new Marked({ renderer: { code: ({ text, lang }) => renderCode(text, lang) } });
 
 const KEY_IMAGE = toSvgDataUrl(
 	`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
@@ -44,14 +47,17 @@ function renderMarkdown(markdown: string, theme: Theme): string {
 	<meta name="sd-preview" content="${KEY_IMAGE}">
 	<title>Markdown View</title>
 	<style>
+		:root { color-scheme: ${theme}; }
 		body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: ${colors.background}; color: ${colors.text}; padding: 2rem; line-height: 1.6; }
 		pre, code { background: ${colors.code}; padding: 0.2em 0.4em; border-radius: 4px; }
 		pre { padding: 1em; overflow-x: auto; }
+		pre code { padding: 0; }
+		${createCodeStyles(theme)}
 		h1, h2, h3 { border-bottom: 1px solid ${colors.border}; padding-bottom: 0.3em; }
 		a { color: #58a6ff; }
 		blockquote { border-left: 4px solid #444; padding-left: 1em; margin-left: 0; color: #888; }
 	</style>
 </head>
-<body>${marked.parse(markdown, { async: false })}</body>
+<body>${markdownParser.parse(markdown, { async: false })}</body>
 </html>`;
 }

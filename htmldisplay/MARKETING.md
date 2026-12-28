@@ -1,78 +1,36 @@
-# Info Display for Stream Deck
+# Marketplace listing
 
-**Instantly display rich HTML and Markdown content with a single button press.**
+This file contains the text for the Elgato Marketplace. Each statement must agree with the code.
+Elgato permits 250 to 1500 characters. The first 250 characters must say what the product does and who it is for.
 
----
+## Description
 
-## Overview
+Info Display shows your own HTML pages and Markdown notes when you press a key. It is for streamers, developers and presenters who need a cheat sheet, a schedule or speaker notes in one press. Press the key again to close the window.
 
-Info Display is a powerful Stream Deck plugin that lets you show custom HTML or Markdown content in a sleek popup window or your default browser. Perfect for streamers, content creators, developers, and professionals who need quick access to formatted information.
+Show HTML
 
----
+- Write HTML directly in the settings, or select a local file.
+- A local page can use its own stylesheets, scripts and images.
 
-## Features
+Show Markdown
 
-### 🌐 Show HTML Action
-Display any HTML content instantly:
-- **Direct Input** – Write HTML directly in the property inspector
-- **File-Based** – Load HTML from local files that update automatically
-- **Full HTML Support** – Use CSS, inline styles, and modern HTML5 features
+- Write Markdown directly in the settings, or select a local file.
+- Select a light or a dark theme.
+- Code blocks have colors when you name the language.
 
-### 📝 Show Markdown Action  
-Write in Markdown, display as beautifully formatted HTML:
-- **Simple Syntax** – Use familiar Markdown formatting
-- **Syntax Highlighting** – Code blocks are automatically highlighted
-- **Live Rendering** – Markdown is converted to styled HTML in real-time
+For both actions
 
-### 🎨 Customization Options
-- **Dark & Light Themes** – Match your setup or preference
-- **Popup or Browser** – Choose between a minimalist borderless popup or your default browser
-- **Custom Window Size** – Set exact dimensions for the popup window
+- Set the size of the popup window, or use your default browser.
+- Set your own key image with a tag in the HTML page.
+- A selected file shows its latest version each time you open it.
+- Your content stays on your computer. The plugin works without internet.
 
----
+Requirements
 
-## Use Cases
+- Stream Deck 7.6 or later
+- Windows 10 or later, or macOS 12 or later
+- The popup window needs Windows with Chrome or Edge. On macOS, pages open in the default browser.
 
-| Scenario | How HTMLDisplay Helps |
-|----------|----------------------|
-| **Streaming** | Display donation goals, schedules, or social links on demand |
-| **Development** | Quick reference for documentation, cheat sheets, or API endpoints |
-| **Productivity** | Show task lists, meeting notes, or project status |
-| **Presentations** | Display talking points or Q&A prompts |
-| **Gaming** | Show game guides, keybinds, or build orders |
+## AI declaration
 
----
-
-## How It Works
-
-1. **Add an Action** – Drag "Show HTML" or "Show Markdown" to your Stream Deck
-2. **Configure Content** – Enter your content directly or select a file
-3. **Customize Display** – Choose theme, window mode, and size
-4. **Press & Display** – Hit the button to show your content instantly
-
----
-
-## Technical Highlights
-
-- **Lightweight** – Minimal resource usage
-- **Cross-Platform** – Works on Windows and macOS
-- **No Internet Required** – All content is rendered locally
-- **Stream Deck SDK 6.4+** – Built with the latest SDK features
-
----
-
-## Requirements
-
-- Stream Deck Software 6.4 or later
-- Windows 10+ or macOS 12+
-
----
-
-## Get Started
-
-Install Info Display from the Stream Deck Store and start displaying rich content with a single press!
-
----
-
-*Created by Nicco Hagedorn*
-
+AI tools wrote parts of the code, the tests and the documents. A person reviews each change.
