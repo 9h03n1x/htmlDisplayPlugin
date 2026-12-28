@@ -9,7 +9,7 @@
 		"pretest": "npm run build",
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
-		"validate": "streamdeck validate com.nicco-hagedorn.htmldisplay.sdPlugin",
+		"validate": "node scripts/validate.mjs",
 		"check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run validate"
 	},
 	"type": "module",

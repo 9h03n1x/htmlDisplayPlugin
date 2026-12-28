@@ -2,7 +2,7 @@
 
 ## Set up
 
-You need Node.js 24 and Google Chrome. The tests of the settings pages start Chrome. You need the Stream Deck software 7.6 or later to run the plugin.
+You need Node.js 24 and Google Chrome. The tests of the settings pages start Chrome. You need the Stream Deck software 8.0 or later to run the plugin.
 
 ```sh
 cd htmldisplay
