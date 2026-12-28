@@ -1,16 +1,15 @@
 import streamDeck from "@elgato/streamdeck";
-
-import { DisplayAction } from "./actions/display-action";
+import { HtmlAction } from "./actions/html-action";
 import { MarkdownAction } from "./actions/markdown-action";
+import { ConfiguredPages } from "./content/configured-pages";
+import { ContentServer } from "./server/content-server";
 
-// We can enable "trace" logging so that all messages between the Stream Deck, and the plugin are recorded. When storing sensitive information
-streamDeck.logger.setLevel("trace");
+streamDeck.logger.setLevel("info");
 
-// Register the display action.
-streamDeck.actions.registerAction(new DisplayAction());
+const pages = new ConfiguredPages();
+const server = new ContentServer(pages);
 
-// Register the markdown action.
-streamDeck.actions.registerAction(new MarkdownAction());
+streamDeck.actions.registerAction(new HtmlAction(server, pages));
+streamDeck.actions.registerAction(new MarkdownAction(server, pages));
 
-// Finally, connect to the Stream Deck.
 await streamDeck.connect();

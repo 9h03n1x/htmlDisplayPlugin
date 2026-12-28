@@ -7,9 +7,12 @@ Run `npm run check` before you say that a change is complete.
 ## Structure
 
 - `src/plugin.ts` registers the actions and connects to Stream Deck. Keep other logic out of it.
-- `src/actions/` contains one class for each action. An action translates Stream Deck events to calls of shared modules.
-- `src/managers/` contains long-lived services, such as the local server.
-- `src/utils/` contains helpers without state.
+- `src/actions/` contains the actions. `PageAction` holds the shared behavior. A subclass only converts its settings to a page.
+- `src/content/` creates pages from settings. A `Page` reads its content again for each request.
+- `src/server/` serves pages to local windows. It finds a page only through the `PageProvider` interface.
+- `src/preview/` creates key images.
+- `src/window/` opens browser windows.
+- `tests/` contains one test file for each module. `plugin.test.ts` starts the built plugin with a simulated Stream Deck.
 - `com.nicco-hagedorn.htmldisplay.sdPlugin/` contains the manifest, the images and the settings pages.
 - Do not edit `bin/`. The build writes it.
 

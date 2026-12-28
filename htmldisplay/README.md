@@ -18,6 +18,20 @@ This plugin allows you to display custom HTML content in a minimalist popup wind
     *   Choose **Window Mode**.
 3.  Press the key to open the content.
 
+## Linked files
+
+A local HTML file can load stylesheets, scripts and images from its folder and from the subfolders.
+Use relative links. Files outside the folder are not available.
+
+The page is available only on your computer. Other computers and other web pages cannot open it.
+
+If the key shows an alert, the selected file is missing or no file is selected.
+
+## Requirements
+
+* Stream Deck 7.6 or later
+* Windows 10 or later, or macOS 12 or later
+
 ## Smart Previews
 
 To set a custom icon for your key, add the following meta tag to your HTML:
@@ -28,6 +42,8 @@ To set a custom icon for your key, add the following meta tag to your HTML:
 
 *   **Direct Input:** The content must be a base64 string (e.g., `data:image/png;base64,...`).
 *   **Local File:** The content can be a relative path to an image file next to your HTML file.
+
+Use only double or single quotes around the attribute values. The image types are PNG, JPEG, GIF, SVG and WebP.
 
 If no meta tag is found, the plugin will generate a simple text preview.
 
