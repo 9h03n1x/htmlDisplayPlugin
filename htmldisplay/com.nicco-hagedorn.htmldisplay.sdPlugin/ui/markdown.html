@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html>
-<head lang="en">
+<html lang="en">
+<head>
     <title>Markdown Display Settings</title>
     <meta charset="utf-8" />
-    <script src="https://sdpi-components.dev/releases/v3/sdpi-components.js"></script>
+    <script src="vendor/sdpi-components.js"></script>
     <style>
         .hidden { display: none; }
     </style>
 </head>
 <body>
     <sdpi-item label="Content Source">
-        <sdpi-select setting="sourceType" id="sourceType" onchange="window.updateSourceVisibility()">
-            <option value="direct" selected>Direct Input</option>
+        <sdpi-select setting="sourceType" default="direct">
+            <option value="direct">Direct Input</option>
             <option value="file">Local File</option>
         </sdpi-select>
     </sdpi-item>
 
-    <div id="directInputGroup">
+    <div id="directInputGroup" class="hidden">
         <sdpi-item label="Markdown">
             <sdpi-textarea setting="markdownContent" rows="10" placeholder="# Hello World - Write your Markdown here..."></sdpi-textarea>
         </sdpi-item>
@@ -29,25 +29,25 @@
     </div>
 
     <sdpi-item label="Theme">
-        <sdpi-select setting="theme">
-            <option value="dark" selected>Dark</option>
+        <sdpi-select setting="theme" default="dark">
+            <option value="dark">Dark</option>
             <option value="light">Light</option>
         </sdpi-select>
     </sdpi-item>
 
     <sdpi-item label="Window Mode">
-        <sdpi-select setting="windowMode" id="windowMode" onchange="window.updateWindowModeVisibility()">
-            <option value="popup" selected>Minimalist Popup</option>
+        <sdpi-select setting="windowMode" default="popup">
+            <option value="popup">Minimalist Popup</option>
             <option value="browser">Default Browser</option>
         </sdpi-select>
     </sdpi-item>
 
-    <div id="popupSizeGroup">
+    <div id="popupSizeGroup" class="hidden">
         <sdpi-item label="Width">
-            <sdpi-textfield setting="windowWidth" value="800" type="number"></sdpi-textfield>
+            <sdpi-textfield setting="windowWidth" placeholder="800" pattern="[0-9]*"></sdpi-textfield>
         </sdpi-item>
         <sdpi-item label="Height">
-            <sdpi-textfield setting="windowHeight" value="600" type="number"></sdpi-textfield>
+            <sdpi-textfield setting="windowHeight" placeholder="600" pattern="[0-9]*"></sdpi-textfield>
         </sdpi-item>
     </div>
 
@@ -63,4 +63,3 @@
     <script src="js/app.js"></script>
 </body>
 </html>
-

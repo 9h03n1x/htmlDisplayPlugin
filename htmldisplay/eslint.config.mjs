@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 const sdPlugin = "com.nicco-hagedorn.htmldisplay.sdPlugin";
 
 export default tseslint.config(
-	{ ignores: ["node_modules/", "coverage/", `${sdPlugin}/bin/`] },
+	{ ignores: ["node_modules/", "coverage/", `${sdPlugin}/bin/`, `${sdPlugin}/ui/vendor/`] },
 	js.configs.recommended,
 	{
 		files: ["src/**/*.ts", "tests/**/*.ts"],

@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html>
-<head lang="en">
+<html lang="en">
+<head>
     <title>HTMLDisplay Settings</title>
     <meta charset="utf-8" />
-    <script src="https://sdpi-components.dev/releases/v3/sdpi-components.js"></script>
+    <script src="vendor/sdpi-components.js"></script>
     <style>
         .hidden { display: none; }
     </style>
 </head>
 <body>
     <sdpi-item label="Content Source">
-        <sdpi-select setting="sourceType" id="sourceType" onchange="window.updateSourceVisibility()">
-            <option value="direct" selected>Direct Input</option>
+        <sdpi-select setting="sourceType" default="direct">
+            <option value="direct">Direct Input</option>
             <option value="file">Local File</option>
         </sdpi-select>
     </sdpi-item>
 
-    <div id="directInputGroup">
+    <div id="directInputGroup" class="hidden">
         <sdpi-item label="HTML Code">
             <sdpi-textarea setting="htmlContent" rows="10" placeholder="<h1>Hello World</h1>"></sdpi-textarea>
         </sdpi-item>
@@ -24,23 +24,23 @@
 
     <div id="fileInputGroup" class="hidden">
         <sdpi-item label="Select File">
-            <sdpi-file setting="filePath" accept=".html"></sdpi-file>
+            <sdpi-file setting="filePath" accept=".html,.htm"></sdpi-file>
         </sdpi-item>
     </div>
 
     <sdpi-item label="Window Mode">
-        <sdpi-select setting="windowMode" id="windowMode" onchange="window.updateWindowModeVisibility()">
-            <option value="popup" selected>Minimalist Popup</option>
+        <sdpi-select setting="windowMode" default="popup">
+            <option value="popup">Minimalist Popup</option>
             <option value="browser">Default Browser</option>
         </sdpi-select>
     </sdpi-item>
 
-    <div id="popupSizeGroup">
+    <div id="popupSizeGroup" class="hidden">
         <sdpi-item label="Width">
-            <sdpi-textfield setting="windowWidth" value="800" type="number"></sdpi-textfield>
+            <sdpi-textfield setting="windowWidth" placeholder="800" pattern="[0-9]*"></sdpi-textfield>
         </sdpi-item>
         <sdpi-item label="Height">
-            <sdpi-textfield setting="windowHeight" value="600" type="number"></sdpi-textfield>
+            <sdpi-textfield setting="windowHeight" placeholder="600" pattern="[0-9]*"></sdpi-textfield>
         </sdpi-item>
     </div>
 
