@@ -7,6 +7,7 @@ This plugin allows you to display custom HTML content in a minimalist popup wind
 *   **Direct Input:** Paste HTML code directly into the Property Inspector.
 *   **Local File:** Select an HTML file from your computer.
 *   **Smart Preview:** Automatically generates a key icon based on your HTML content.
+*   **AI Agents:** Let an AI agent show HTML on a key.
 *   **Display Modes:** Choose between a clean popup window or your standard browser.
 
 ## Usage
@@ -41,11 +42,43 @@ The page is available only on your computer. Other computers and other web pages
 
 If the key shows an alert, the selected file is missing or no file is selected.
 
-## AI apps
+## AI agents
 
-Stream Deck 8.0 can let AI apps configure keys.
+An AI agent can show HTML on a key in two ways.
+
+|                          | Through Stream Deck                  | Directly to the plugin                       |
+| ------------------------ | ------------------------------------ | -------------------------------------------- |
+| Setup                    | The AI settings of Stream Deck 8.0   | A setup text from the settings of the key    |
+| Access of the agent      | All keys and profiles                | Only the **Show HTML** keys that you select  |
+| Your configured HTML     | The agent replaces it                | It stays, and the agent can show it again    |
+| After a restart          | The page of the agent stays          | The key shows your configured HTML           |
+| Isolation of the page    | None. Allow only apps that you trust | The page cannot read your other keys         |
+
+### Through Stream Deck
+
 The plugin describes the settings of its actions, so that an AI app can fill them in.
-An AI app can select a local file or write the HTML of a key. Allow only apps that you trust.
+An AI app can write the HTML of a key or select a local file.
+Turn on the AI app in the preferences of Stream Deck, on the **AI** tab.
+
+### Directly to the plugin
+
+The agent must support MCP over HTTP, and it must run on your computer.
+
+1.  Select a **Show HTML** key, and turn on **Allow AI agents**.
+2.  Enter a name for the key, for example `build-status`.
+3.  Click **Copy agent setup**, and paste the text into your agent.
+4.  Tell the agent what to show, for example: "Show the test results on build-status."
+
+An open window shows the new page immediately. Otherwise the key shows an orange square, and you press the key to open the page.
+Turn on **Open the window on push** if the window must open without a key press.
+
+*   The key keeps the page of the agent until the next push, until the agent clears it, or until Stream Deck restarts.
+*   After a restart, an agent can use a key when the Stream Deck showed that key at least once.
+*   If two keys on different profiles have the same name, the agent uses the key that you showed last.
+*   The page can load files from the internet, but it cannot read your other keys or local files.
+*   If another program uses port 29117, enter a different port. Then copy the setup text again.
+
+The setup text contains a secret token. Click **Replace token** to refuse all agents that have the old token.
 
 ## Requirements
 

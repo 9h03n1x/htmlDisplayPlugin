@@ -7,9 +7,8 @@ import streamDeck, {
 	type WillAppearEvent,
 	type WillDisappearEvent
 } from "@elgato/streamdeck";
-import type { ConfiguredPages } from "../content/configured-pages";
-import type { Page } from "../content/page";
-import { createKeyImage } from "../preview/key-image";
+import type { Page, PageStore } from "../content/page";
+import { createKeyImage, type Indicator } from "../preview/key-image";
 import type { ContentServer } from "../server/content-server";
 import { openWindow, type WindowSettings } from "../window/open-window";
 
@@ -18,18 +17,18 @@ export type PageSettings = WindowSettings & {
 	filePath?: string;
 };
 
-type JsonValue = Parameters<NonNullable<SingletonAction["onSendToPlugin"]>>[0]["payload"];
+export type JsonValue = Parameters<NonNullable<SingletonAction["onSendToPlugin"]>>[0]["payload"];
 
 /**
  * Shared behavior of the actions that show a page. A subclass only converts its settings to a page.
  */
 export abstract class PageAction<T extends PageSettings> extends SingletonAction<T> {
-	private readonly logger = streamDeck.logger.createScope(this.constructor.name);
+	protected readonly logger = streamDeck.logger.createScope(this.constructor.name);
 	private readonly visible = new Map<string, T>();
 
 	public constructor(
-		private readonly server: ContentServer,
-		private readonly pages: ConfiguredPages
+		protected readonly server: ContentServer,
+		private readonly pages: PageStore
 	) {
 		super();
 		server.onConnectionChange((actionId) => {
@@ -50,6 +49,8 @@ export abstract class PageAction<T extends PageSettings> extends SingletonAction
 
 	public override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<T>): Promise<void> {
 		await this.configure(ev.action.id, ev.payload.settings);
+		// The user or an AI app changed the content.
+		this.server.reloadWindow(ev.action.id);
 	}
 
 	public override async onSendToPlugin(ev: SendToPluginEvent<JsonValue, T>): Promise<void> {
@@ -66,14 +67,22 @@ export abstract class PageAction<T extends PageSettings> extends SingletonAction
 				this.server.closeWindow(id);
 				return;
 			}
-			// Read the content first, so that the key shows a missing file and no empty window opens.
-			await this.pages.getPage(id)?.readHtml();
-			await this.server.start();
-			await openWindow(this.server.getPageUrl(id), ev.payload.settings);
+			await this.showWindow(id, ev.payload.settings);
 		} catch (error) {
 			this.logger.error("Failed to show the page.", error);
 			await ev.action.showAlert();
 		}
+	}
+
+	protected async showWindow(actionId: string, settings: T): Promise<void> {
+		// Read the content first, so that the key shows a missing file and no empty window opens.
+		await this.pages.getPage(actionId)?.readHtml();
+		await this.server.start();
+		await openWindow(this.server.getPageUrl(actionId), settings);
+	}
+
+	protected getIndicator(actionId: string): Indicator | undefined {
+		return this.server.isWindowOpen(actionId) ? "open" : undefined;
 	}
 
 	private async configure(actionId: string, settings: T): Promise<void> {
@@ -82,7 +91,7 @@ export abstract class PageAction<T extends PageSettings> extends SingletonAction
 		await this.updateImage(actionId);
 	}
 
-	private async updateImage(actionId: string): Promise<void> {
+	protected async updateImage(actionId: string): Promise<void> {
 		const settings = this.visible.get(actionId);
 		const page = this.pages.getPage(actionId);
 		if (!settings || !page) {
@@ -90,7 +99,7 @@ export abstract class PageAction<T extends PageSettings> extends SingletonAction
 		}
 		try {
 			const label = settings.sourceType === "file" && settings.filePath ? path.basename(settings.filePath) : "HTML";
-			const image = await createKeyImage(page, label, this.server.isWindowOpen(actionId));
+			const image = await createKeyImage(page, label, this.getIndicator(actionId));
 			const action = streamDeck.actions.getActionById(actionId);
 			if (action?.isKey()) {
 				await action.setImage(image);

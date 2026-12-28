@@ -6,6 +6,8 @@ export type Page = {
 	readHtml: () => Promise<string>;
 	/** Folder of the files that the page can load, such as images and stylesheets. */
 	assetDir?: string;
+	/** The page comes from another program. Its scripts run in an isolated frame. */
+	isUntrusted?: boolean;
 };
 
 /**
@@ -13,4 +15,11 @@ export type Page = {
  */
 export type PageProvider = {
 	getPage: (actionId: string) => Page | undefined;
+};
+
+/**
+ * Also accepts the page that the user configured for an action.
+ */
+export type PageStore = PageProvider & {
+	setPage: (actionId: string, page: Page) => void;
 };

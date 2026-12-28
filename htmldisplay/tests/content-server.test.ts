@@ -57,6 +57,35 @@ describe("page content", () => {
 	});
 });
 
+describe("untrusted page", () => {
+	const page = { readHtml: () => Promise.resolve("<h1>Agent</h1>"), isUntrusted: true };
+
+	it("shows the content only in an isolated frame", async () => {
+		const { pages, server } = await startServer();
+		pages.setPage("a", page);
+		expect(await (await fetch(server.getPageUrl("a"))).text()).not.toContain("Agent");
+
+		const frame = await fetch(new URL("?frame", server.getPageUrl("a")));
+		expect(await frame.text()).toBe("<h1>Agent</h1>");
+		const policy = frame.headers.get("content-security-policy");
+		expect(policy).toMatch(/^sandbox /);
+		expect(policy).not.toContain("allow-same-origin");
+	});
+
+	it("tells an open window to load new content", async () => {
+		const { pages, server } = await startServer();
+		pages.setPage("a", page);
+		const socket = openSocket(server, "a");
+		await once(socket, "open");
+		await vi.waitFor(() => {
+			expect(server.isWindowOpen("a")).toBe(true);
+		});
+		const message = once(socket, "message");
+		server.reloadWindow("a");
+		expect(String((await message)[0])).toBe("reload");
+	});
+});
+
 describe("assets of a local file", () => {
 	it("serves linked files from the folder and its subfolders", async () => {
 		const { url } = await startFileServer({
