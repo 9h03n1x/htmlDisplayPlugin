@@ -10,6 +10,11 @@ This plugin allows you to display custom HTML content in a minimalist popup wind
 *   **AI Agents:** Let an AI agent show HTML on a key.
 *   **Display Modes:** Choose between a clean popup window or your standard browser.
 
+## Install
+
+1.  Download the `.streamDeckPlugin` file from the [latest release](https://github.com/9h03n1x/htmlDisplayPlugin/releases/latest).
+2.  Open the file. Stream Deck installs the plugin.
+
 ## Usage
 
 1.  Drag the **Show HTML** action to a key.
