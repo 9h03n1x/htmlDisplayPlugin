@@ -73,6 +73,8 @@ async function startPlugin(globalSettings: object = {}) {
 				JSON.stringify({ event: "getConfigurationContext", action: `com.nicco-hagedorn.htmldisplay.${action}`, id })
 			);
 		},
+		/** Counts the messages that no test received. */
+		count: (event: string) => messages.filter((message) => message.event === event).length,
 		async receive(event: string): Promise<Message> {
 			for (;;) {
 				const index = messages.findIndex((message) => message.event === event);
@@ -122,6 +124,15 @@ describe("built plugin", () => {
 		await deck.receive("setImage");
 		deck.send("keyDown", action, settings);
 		expect((await deck.receive("showAlert")).context).toBe(action);
+	});
+
+	it("reads the global settings once for each change", async () => {
+		const deck = await startPlugin({ agentPort: String(await getFreePort()), agentToken: "secret" });
+		deck.send("willAppear", "show", { agentAccess: true, agentName: "build-status" });
+		await deck.receive("getGlobalSettings");
+		// An endless loop sends the next request immediately.
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		expect(deck.count("getGlobalSettings")).toBe(0);
 	});
 
 	it("shows the page of an agent on the key", async () => {

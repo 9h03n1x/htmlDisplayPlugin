@@ -1,6 +1,6 @@
 {
 	"Name": "Info Display",
-	"Version": "1.0.0.1",
+	"Version": "1.1.0.0",
 	"Author": "Nicco Hagedorn",
 	"Actions": [
 		{
@@ -52,8 +52,7 @@
 		}
 	],
 	"Nodejs": {
-		"Version": "24",
-		"Debug": "enabled"
+		"Version": "24"
 	},
 	"UUID": "com.nicco-hagedorn.htmldisplay"
 }

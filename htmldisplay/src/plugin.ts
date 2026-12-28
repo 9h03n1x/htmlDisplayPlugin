@@ -7,6 +7,8 @@ import { createAgentTools } from "./agent/agent-tools";
 import { ContentServer } from "./server/content-server";
 
 streamDeck.logger.setLevel("info");
+// Without this option, each read of the settings also reports a change, and the agent access then reads them again.
+streamDeck.settings.useExperimentalMessageIdentifiers = true;
 
 const displays = new AgentDisplays();
 const server = new ContentServer(displays);

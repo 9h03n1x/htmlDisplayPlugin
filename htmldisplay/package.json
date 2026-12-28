@@ -10,6 +10,7 @@
 		"test": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"validate": "node scripts/validate.mjs",
+		"package": "npm run check && streamdeck pack com.nicco-hagedorn.htmldisplay.sdPlugin --output release --force --ignore-validation && prettier --write com.nicco-hagedorn.htmldisplay.sdPlugin/manifest.json",
 		"check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run validate"
 	},
 	"type": "module",

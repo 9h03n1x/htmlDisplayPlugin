@@ -26,6 +26,16 @@ npm run watch
 GitHub runs the same checks on Windows, macOS and Linux.
 `npm run format` corrects the format.
 
+## Make a release
+
+1. Increase `Version` in `manifest.json`. Do not change it for other pull requests.
+2. After the merge, run `npm run package` in `htmldisplay` on `main`. The command runs all checks and writes the package to `release/`.
+3. Install the package, and test each action on a Stream Deck.
+4. Create a GitHub release with the tag `v<version>`, and attach the package.
+
+The packaging ignores the Elgato validation, because the validation does not accept Stream Deck 8.0 yet.
+`npm run check` already validates all other rules.
+
 ## Declare AI use
 
 You can use AI tools. State which parts an AI tool wrote in the pull request.
