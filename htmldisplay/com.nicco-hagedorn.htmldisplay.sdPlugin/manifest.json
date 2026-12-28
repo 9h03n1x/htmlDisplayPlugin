@@ -9,9 +9,7 @@
 			"Icon": "imgs/actions/show/icon",
 			"Tooltip": "Displays HTML content in a new window.",
 			"PropertyInspectorPath": "ui/index.html",
-			"Controllers": [
-				"Keypad"
-			],
+			"Controllers": ["Keypad"],
 			"States": [
 				{
 					"Image": "imgs/actions/show/key",
@@ -25,9 +23,7 @@
 			"Icon": "imgs/actions/markdown/icon",
 			"Tooltip": "Displays Markdown content rendered as HTML in a new window.",
 			"PropertyInspectorPath": "ui/markdown.html",
-			"Controllers": [
-				"Keypad"
-			],
+			"Controllers": ["Keypad"],
 			"States": [
 				{
 					"Image": "imgs/actions/markdown/key",
