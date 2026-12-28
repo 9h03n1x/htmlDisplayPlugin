@@ -3,6 +3,7 @@ coverage/
 package-lock.json
 *.sdPlugin/bin/
 *.sdPlugin/logs/
+*.sdPlugin/ui/vendor/
 # Sample content and planning notes stay as written.
 *.html
 *.md
