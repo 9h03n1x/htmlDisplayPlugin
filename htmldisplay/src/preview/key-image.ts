@@ -3,7 +3,15 @@ import path from "node:path";
 import type { Page } from "../content/page";
 import { escapeXml, toSvgDataUrl } from "./svg";
 
-const OPEN_INDICATOR = '<circle cx="124" cy="20" r="10" fill="#00FF00" stroke="white" stroke-width="2"/>';
+const INDICATORS = {
+	/** The window is open. */
+	open: '<circle cx="124" cy="20" r="10" fill="#00FF00" stroke="white" stroke-width="2"/>',
+	/** An agent sent content that the user did not open. The shape also differs, for users who cannot see the color. */
+	new: '<rect x="112" y="8" width="24" height="24" rx="4" fill="#FF9500" stroke="white" stroke-width="2"/>'
+} as const;
+
+export type Indicator = keyof typeof INDICATORS;
+
 const MAX_LABEL_LENGTH = 10;
 
 const MIME_TYPES: Record<string, string> = {
@@ -18,16 +26,16 @@ const MIME_TYPES: Record<string, string> = {
 /**
  * Creates the key image of a page. It uses the image of the `sd-preview` meta tag, or else the label.
  */
-export async function createKeyImage(page: Page, label: string, isOpen: boolean): Promise<string> {
+export async function createKeyImage(page: Page, label: string, indicator?: Indicator): Promise<string> {
 	const image = await readPreviewImage(page);
 	if (image === undefined) {
-		return createLabelImage(label, isOpen);
+		return createLabelImage(label, indicator);
 	}
-	if (!isOpen) {
+	if (!indicator) {
 		return image;
 	}
 	return toSvgDataUrl(
-		`<svg width="144" height="144" xmlns="http://www.w3.org/2000/svg"><image href="${escapeXml(image)}" width="144" height="144"/>${OPEN_INDICATOR}</svg>`
+		`<svg width="144" height="144" xmlns="http://www.w3.org/2000/svg"><image href="${escapeXml(image)}" width="144" height="144"/>${INDICATORS[indicator]}</svg>`
 	);
 }
 
@@ -63,13 +71,13 @@ function readAttribute(tag: string, name: "name" | "content"): string | undefine
 	return match?.[1] ?? match?.[2];
 }
 
-function createLabelImage(label: string, isOpen: boolean): string {
+function createLabelImage(label: string, indicator?: Indicator): string {
 	return toSvgDataUrl(
 		`<svg width="144" height="144" xmlns="http://www.w3.org/2000/svg">
 	<rect width="100%" height="100%" fill="#333"/>
 	<text x="50%" y="50%" font-family="Arial" font-size="24" fill="white" text-anchor="middle" dy=".3em">${escapeXml(label.slice(0, MAX_LABEL_LENGTH))}</text>
 	<text x="50%" y="70%" font-family="Arial" font-size="12" fill="#aaa" text-anchor="middle">HTML</text>
-	${isOpen ? OPEN_INDICATOR : ""}
+	${indicator ? INDICATORS[indicator] : ""}
 </svg>`
 	);
 }

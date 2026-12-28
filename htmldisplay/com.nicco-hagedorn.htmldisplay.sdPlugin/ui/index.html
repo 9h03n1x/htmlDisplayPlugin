@@ -44,6 +44,29 @@
         </sdpi-item>
     </div>
 
+    <sdpi-item label="AI Agents">
+        <sdpi-checkbox setting="agentAccess" label="Allow AI agents"></sdpi-checkbox>
+    </sdpi-item>
+
+    <div id="agentGroup" class="hidden">
+        <sdpi-item label="Name">
+            <sdpi-textfield setting="agentName" placeholder="build-status" maxlength="64"></sdpi-textfield>
+        </sdpi-item>
+        <sdpi-item label="On Push">
+            <sdpi-checkbox setting="agentOpensWindow" label="Open the window on push"></sdpi-checkbox>
+        </sdpi-item>
+        <sdpi-item label="Port">
+            <sdpi-textfield setting="agentPort" global placeholder="29117" pattern="[0-9]{4,5}"></sdpi-textfield>
+        </sdpi-item>
+        <sdpi-item label="Status">
+            <p id="agentStatus" role="status"></p>
+        </sdpi-item>
+        <sdpi-item>
+            <sdpi-button id="copyAgentSetup" disabled>Copy agent setup</sdpi-button>
+            <sdpi-button id="replaceAgentToken">Replace token</sdpi-button>
+        </sdpi-item>
+    </div>
+
     <sdpi-item label="Preview">
         <sdpi-button id="refreshPreview">Refresh Preview</sdpi-button>
     </sdpi-item>
@@ -54,5 +77,6 @@
     </sdpi-item>
 
     <script src="js/app.js"></script>
+    <script src="js/agent.js"></script>
 </body>
 </html>

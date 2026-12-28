@@ -1,9 +1,9 @@
-import type { Page, PageProvider } from "./page";
+import type { Page, PageStore } from "./page";
 
 /**
  * Holds the page that the user configured for each visible action.
  */
-export class ConfiguredPages implements PageProvider {
+export class ConfiguredPages implements PageStore {
 	private readonly pages = new Map<string, Page>();
 
 	public getPage(actionId: string): Page | undefined {
