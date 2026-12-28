@@ -1,4 +1,5 @@
 import { Marked } from "marked";
+import { z } from "zod";
 import { toSvgDataUrl } from "../preview/svg";
 import { createCodeStyles, renderCode } from "./code-colors";
 import { createFilePage } from "./html-page";
@@ -21,12 +22,19 @@ const KEY_IMAGE = toSvgDataUrl(
 </svg>`
 );
 
-export type MarkdownSettings = {
-	sourceType?: "direct" | "file";
-	markdownContent?: string;
-	filePath?: string;
-	theme?: Theme;
-};
+export const markdownSettingsSchema = z.object({
+	sourceType: z
+		.enum(["direct", "file"])
+		.optional()
+		.describe(
+			'Where the text comes from: "direct" shows markdownContent, "file" shows filePath. The default is "direct".'
+		),
+	markdownContent: z.string().optional().describe('The Markdown text to show when sourceType is "direct".'),
+	filePath: z.string().optional().describe('The absolute path of the Markdown file to show when sourceType is "file".'),
+	theme: z.enum(["light", "dark"]).optional().describe('The colors of the page. The default is "dark".')
+});
+
+export type MarkdownSettings = z.infer<typeof markdownSettingsSchema>;
 
 export function createMarkdownPage({ sourceType, markdownContent, filePath, theme }: MarkdownSettings): Page {
 	const toHtml = (markdown: string): string => renderMarkdown(markdown, theme === "light" ? "light" : "dark");

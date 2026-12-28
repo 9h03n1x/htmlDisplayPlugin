@@ -41,6 +41,12 @@ The page is available only on your computer. Other computers and other web pages
 
 If the key shows an alert, the selected file is missing or no file is selected.
 
+## AI apps
+
+Stream Deck 8.0 can let AI apps configure keys.
+The plugin describes the settings of its actions, so that an AI app can fill them in.
+An AI app can select a local file or write the HTML of a key. Allow only apps that you trust.
+
 ## Requirements
 
 * Stream Deck 8.0 or later
