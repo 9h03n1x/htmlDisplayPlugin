@@ -49,7 +49,12 @@ async function openSettings(name: string, settings: object) {
 	await page.evaluate(
 		`connectElgatoStreamDeckSocket(${port}, "id", "register", "{}", ${JSON.stringify(JSON.stringify(actionInfo))})`
 	);
-	return { page, messages, requests };
+	const sendToPage = (payload: object): void => {
+		for (const socket of deck.clients) {
+			socket.send(JSON.stringify({ ...actionInfo, event: "sendToPropertyInspector", payload }));
+		}
+	};
+	return { page, messages, requests, sendToPage };
 }
 
 async function visibleGroups(page: Page): Promise<string[]> {
@@ -75,7 +80,35 @@ describe.each(["index.html", "markdown.html"])("settings page %s", (name) => {
 		const { page, messages } = await openSettings(name, {});
 		await page.locator("#refreshPreview").click();
 		await expect
-			.poll(() => messages.find(({ event }) => event === "sendToPlugin")?.payload)
-			.toEqual({ event: "refreshPreview" });
+			.poll(() => messages)
+			.toContainEqual(expect.objectContaining({ event: "sendToPlugin", payload: { event: "refreshPreview" } }));
+	});
+});
+
+describe("agent settings", () => {
+	it("shows the status and copies the setup text only when the user allows agents", async () => {
+		const { page, messages, sendToPage } = await openSettings("index.html", {});
+		// A change before the settings arrive is lost, so wait for the fields.
+		await expect.poll(() => visibleGroups(page)).toContain("directInputGroup");
+		const group = page.locator("#agentGroup");
+		expect(await group.isVisible()).toBe(false);
+		await page.getByText("Allow AI agents").click();
+		await expect.poll(() => group.isVisible()).toBe(true);
+		await expect
+			.poll(() => messages)
+			.toContainEqual(expect.objectContaining({ event: "setSettings", payload: { agentAccess: true } }));
+
+		const copied = page.evaluate(
+			`new Promise((resolve) => document.addEventListener("copy", () => resolve(document.activeElement.value)))`
+		);
+		sendToPage({ event: "agentStatus", message: "Ready.", setup: "setup text" });
+		await expect.poll(() => page.locator("#agentStatus").textContent()).toBe("Ready.");
+		await page.locator("#copyAgentSetup").click();
+		expect(await copied).toBe("setup text");
+
+		await page.locator("#replaceAgentToken").click();
+		await expect
+			.poll(() => messages)
+			.toContainEqual(expect.objectContaining({ event: "sendToPlugin", payload: { event: "replaceAgentToken" } }));
 	});
 });

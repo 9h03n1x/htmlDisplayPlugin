@@ -10,6 +10,7 @@ Run `npm run check` before you say that a change is complete.
 - `src/actions/` contains the actions. `PageAction` holds the shared behavior. A subclass only converts its settings to a page.
 - `src/content/` creates pages from settings. A `Page` reads its content again for each request.
 - `src/server/` serves pages to local windows. It finds a page only through the `PageProvider` interface.
+- `src/agent/` lets AI agents push pages. `AgentDisplays` finds the keys, and `AgentAccess` runs the MCP server.
 - `src/preview/` creates key images.
 - `src/window/` opens browser windows.
 - `tests/` contains one test file for each module. `plugin.test.ts` starts the built plugin with a simulated Stream Deck.
@@ -35,6 +36,9 @@ Run `npm run check` before you say that a change is complete.
 - Bind the server to the loopback address only.
 - Serve only the content that the user selected, and the files in its folder.
 - Check the resolved path, not the requested path, before you read a file.
+- Mark a page as untrusted when its content comes from another program. The server then isolates it.
+- Keep the agent server on a port of its own, so that a displayed page never shares its origin.
+- Do not log the token of the agent server.
 - Treat each request as hostile. A web page in the browser of the user can send requests to the server.
 
 ## Tests

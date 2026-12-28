@@ -27,7 +27,7 @@ For both actions
 
 Requirements
 
-- Stream Deck 7.6 or later
+- Stream Deck 8.0 or later
 - Windows 10 or later, or macOS 12 or later
 - The popup window needs Windows with Chrome or Edge. On macOS, pages open in the default browser.
 

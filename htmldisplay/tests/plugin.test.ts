@@ -1,15 +1,27 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
+import { connectAgent } from "./agent-client";
+import { getFreePort } from "./free-port";
 
-type Message = { event: string; context?: string; payload?: { image?: string } };
+type Message = {
+	event: string;
+	context?: string;
+	id?: string;
+	payload?: {
+		image?: string;
+		setup?: string;
+		result?: { settingsSchema: { properties: Record<string, { description?: string }> } };
+	};
+};
 
 const PLUGIN_DIR = path.resolve(import.meta.dirname, "../com.nicco-hagedorn.htmldisplay.sdPlugin");
 const INFO = {
-	application: { font: "", language: "en", platform: "windows", platformVersion: "10", version: "7.6.0" },
+	application: { font: "", language: "en", platform: "windows", platformVersion: "10", version: "8.0.0" },
 	plugin: { uuid: "com.nicco-hagedorn.htmldisplay", version: "1.0.0" },
 	devicePixelRatio: 1,
 	colors: {},
@@ -17,7 +29,7 @@ const INFO = {
 };
 
 /** Starts the built plugin, and acts as the Stream Deck software. */
-async function startPlugin() {
+async function startPlugin(globalSettings: object = {}) {
 	const deck = new WebSocketServer({ host: "127.0.0.1", port: 0 });
 	await once(deck, "listening");
 	const { port } = deck.address() as AddressInfo;
@@ -33,7 +45,15 @@ async function startPlugin() {
 
 	const [socket] = (await connected) as [WebSocket];
 	const messages: Message[] = [];
-	socket.on("message", (data: Buffer) => messages.push(JSON.parse(data.toString()) as Message));
+	socket.on("message", (data: Buffer) => {
+		const message = JSON.parse(data.toString()) as Message & { id?: string };
+		messages.push(message);
+		if (message.event === "getGlobalSettings") {
+			socket.send(
+				JSON.stringify({ event: "didReceiveGlobalSettings", id: message.id, payload: { settings: globalSettings } })
+			);
+		}
+	});
 
 	return {
 		send(event: string, action: string, settings: object) {
@@ -46,6 +66,11 @@ async function startPlugin() {
 					device: "device",
 					payload
 				})
+			);
+		},
+		requestConfigurationContext(action: string, id: string) {
+			socket.send(
+				JSON.stringify({ event: "getConfigurationContext", action: `com.nicco-hagedorn.htmldisplay.${action}`, id })
 			);
 		},
 		async receive(event: string): Promise<Message> {
@@ -71,6 +96,25 @@ describe("built plugin", () => {
 		expect(message.payload?.image).toMatch(/^data:image\/svg\+xml;base64,/);
 	});
 
+	it.each([
+		["show", "index.html"],
+		["markdown", "markdown.html"]
+	])("describes all settings of the %s action to AI apps", async (action, settingsPage) => {
+		const html = await readFile(path.join(PLUGIN_DIR, "ui", settingsPage), "utf-8");
+		const settings = [...html.matchAll(/ setting="(\w+)"/g)]
+			.map(([, name]) => name ?? "")
+			.filter((name) => !name.startsWith("agent"));
+		const deck = await startPlugin();
+		await deck.receive("registerPlugin");
+		deck.requestConfigurationContext(action, "request-1");
+
+		const { id, payload } = await deck.receive("didReceiveConfigurationContext");
+		expect(id).toBe("request-1");
+		const properties = payload?.result?.settingsSchema.properties ?? {};
+		expect(Object.keys(properties).sort()).toEqual(settings.sort());
+		expect(Object.values(properties).every(({ description }) => description)).toBe(true);
+	});
+
 	it.each(["show", "markdown"])("shows an alert when the file of the %s action is missing", async (action) => {
 		const deck = await startPlugin();
 		const settings = { sourceType: "file", filePath: "/does/not/exist" };
@@ -78,5 +122,26 @@ describe("built plugin", () => {
 		await deck.receive("setImage");
 		deck.send("keyDown", action, settings);
 		expect((await deck.receive("showAlert")).context).toBe(action);
+	});
+
+	it("shows the page of an agent on the key", async () => {
+		const deck = await startPlugin({ agentPort: String(await getFreePort()), agentToken: "secret" });
+		const settings = { agentAccess: true, agentName: "build-status" };
+		deck.send("willAppear", "show", settings);
+		await deck.receive("setImage");
+		deck.send("propertyInspectorDidAppear", "show", settings);
+		deck.send("didReceiveSettings", "show", settings);
+		const status = await deck.receive("sendToPropertyInspector");
+
+		const agent = await connectAgent(status.payload?.setup ?? "");
+		await deck.receive("setImage");
+		const image = "data:image/png;base64,AAAA";
+		const html = `<meta name="sd-preview" content="${image}">`;
+		await agent.callTool({ name: "push_html", arguments: { display: "build-status", html } });
+		const key = (await deck.receive("setImage")).payload?.image ?? "";
+		const svg = Buffer.from(key.split(",")[1] ?? "", "base64").toString();
+		expect(svg).toContain(image);
+		expect(svg).toContain("<rect");
+		await agent.close();
 	});
 });

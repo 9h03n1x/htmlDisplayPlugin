@@ -1,13 +1,27 @@
 import open, { apps, openApp } from "open";
+import { z } from "zod";
 
 const DEFAULT_WIDTH = 800;
 const DEFAULT_HEIGHT = 600;
 
-export type WindowSettings = {
-	windowMode?: "popup" | "browser";
-	windowWidth?: string;
-	windowHeight?: string;
-};
+const sizeSchema = z
+	.string()
+	.regex(/^[0-9]*$/)
+	.optional();
+
+export const windowSettingsSchema = z.object({
+	windowMode: z
+		.enum(["popup", "browser"])
+		.optional()
+		.describe(
+			'"popup" opens a window without tabs, "browser" opens the default browser. The default is "popup". ' +
+				"macOS always opens the default browser."
+		),
+	windowWidth: sizeSchema.describe(`The popup width in pixels, as digits. The default is ${DEFAULT_WIDTH}.`),
+	windowHeight: sizeSchema.describe(`The popup height in pixels, as digits. The default is ${DEFAULT_HEIGHT}.`)
+});
+
+export type WindowSettings = z.infer<typeof windowSettingsSchema>;
 
 /**
  * Opens a URL in a popup window, or in the default browser.

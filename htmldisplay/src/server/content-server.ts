@@ -5,9 +5,12 @@ import path from "node:path";
 import express, { type Response } from "express";
 import { WebSocketServer, type WebSocket } from "ws";
 import type { Page, PageProvider } from "../content/page";
-import { injectClientScript } from "./client-script";
+import { createFrameWindow, injectClientScript } from "./client-script";
 
 const HOST = "127.0.0.1";
+
+/** Gives an untrusted page an origin of its own, so that it cannot read other pages of this server. */
+const UNTRUSTED_PAGE_POLICY = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox";
 
 type ConnectionListener = (actionId: string, isOpen: boolean) => void;
 
@@ -76,6 +79,13 @@ export class ContentServer {
 		for (const socket of this.windows.get(actionId) ?? []) {
 			socket.send("close");
 			socket.close();
+		}
+	}
+
+	/** Loads the page again in its open windows. */
+	public reloadWindow(actionId: string): void {
+		for (const socket of this.windows.get(actionId) ?? []) {
+			socket.send("reload");
 		}
 	}
 
@@ -164,9 +174,18 @@ export class ContentServer {
 				res.status(404).send("Action not found.");
 				return;
 			}
+			const isFrame = "frame" in req.query;
+			res.set("Cache-Control", "no-store").type("html");
+			if (page.isUntrusted && !isFrame) {
+				res.send(createFrameWindow(actionId));
+				return;
+			}
 			try {
 				const html = await page.readHtml();
-				res.set("Cache-Control", "no-store").type("html").send(injectClientScript(html, actionId));
+				if (page.isUntrusted) {
+					res.set("Content-Security-Policy", UNTRUSTED_PAGE_POLICY);
+				}
+				res.send(isFrame ? html : injectClientScript(html, actionId));
 			} catch {
 				res.status(404).send("The content is not available. Check the selected file.");
 			}

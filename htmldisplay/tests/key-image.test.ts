@@ -20,7 +20,7 @@ describe("createKeyImage", () => {
 		`<META content='${PNG}' name='sd-preview' />`,
 		`<meta charset="utf-8"><meta\n\tname="sd-preview"\n\tcontent="${PNG}">`
 	])("uses the data URL of the meta tag: %s", async (html) => {
-		expect(await createKeyImage(direct(html), "HTML", false)).toBe(PNG);
+		expect(await createKeyImage(direct(html), "HTML")).toBe(PNG);
 	});
 
 	it("reads an image relative to the HTML file", async () => {
@@ -29,25 +29,25 @@ describe("createKeyImage", () => {
 			"page.html": '<meta name="sd-preview" content="./icon.png">'
 		});
 		const page = createHtmlPage({ sourceType: "file", filePath: path.join(dir, "page.html") });
-		expect(await createKeyImage(page, "page.html", false)).toBe(PNG);
+		expect(await createKeyImage(page, "page.html")).toBe(PNG);
 	});
 
 	it("uses the label when the page or its image is not available", async () => {
 		const dir = await createTempDir({ "page.html": '<meta name="sd-preview" content="none.png">' });
 		for (const name of ["page.html", "none.html"]) {
 			const page = createHtmlPage({ sourceType: "file", filePath: path.join(dir, name) });
-			expect(decodeSvg(await createKeyImage(page, name, false))).toContain(name);
+			expect(decodeSvg(await createKeyImage(page, name))).toContain(name);
 		}
 	});
 
 	it("escapes the label", async () => {
-		expect(decodeSvg(await createKeyImage(direct(""), "a&<b>", false))).toContain("a&amp;&lt;b&gt;");
+		expect(decodeSvg(await createKeyImage(direct(""), "a&<b>"))).toContain("a&amp;&lt;b&gt;");
 	});
 
 	it.each(["<p>text</p>", `<meta name="sd-preview" content="${PNG}">`])(
 		"adds the indicator while the window is open: %s",
 		async (html) => {
-			expect(decodeSvg(await createKeyImage(direct(html), "HTML", true))).toContain("<circle");
+			expect(decodeSvg(await createKeyImage(direct(html), "HTML", "open"))).toContain("<circle");
 		}
 	);
 });
