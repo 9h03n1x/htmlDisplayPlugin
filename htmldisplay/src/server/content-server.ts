@@ -2,7 +2,7 @@ import { realpath } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import express, { type Express, type Response } from "express";
+import express, { type Response } from "express";
 import { WebSocketServer, type WebSocket } from "ws";
 import type { Page, PageProvider } from "../content/page";
 import { injectClientScript } from "./client-script";
@@ -10,14 +10,6 @@ import { injectClientScript } from "./client-script";
 const HOST = "127.0.0.1";
 
 type ConnectionListener = (actionId: string, isOpen: boolean) => void;
-
-export type ContentServerOptions = {
-	pages: PageProvider;
-	/** Port to use. The default, 0, selects a free port. */
-	port?: number;
-	/** Adds more routes. They get the same protection as the routes of the server. */
-	registerRoutes?: (app: Express) => void;
-};
 
 /**
  * Serves the pages to local windows, and tracks which windows are open.
@@ -29,7 +21,7 @@ export class ContentServer {
 	private startup: Promise<Server> | undefined;
 	private port = 0;
 
-	public constructor(private readonly options: ContentServerOptions) {
+	public constructor(private readonly pages: PageProvider) {
 		this.app.disable("x-powered-by");
 		this.app.use((req, res, next) => {
 			if (this.isLocalRequest(req)) {
@@ -39,11 +31,10 @@ export class ContentServer {
 			}
 		});
 		this.setupRoutes();
-		options.registerRoutes?.(this.app);
 	}
 
 	/**
-	 * Starts the server once. Rejects when the port is not available, and the caller can then try again.
+	 * Starts the server once on a free port. After a failure, the caller can try again.
 	 */
 	public async start(): Promise<void> {
 		this.startup ??= this.listen();
@@ -96,7 +87,7 @@ export class ContentServer {
 		return new Promise((resolve, reject) => {
 			const server = createServer(this.app);
 			server.once("error", reject);
-			server.listen(this.options.port ?? 0, HOST, () => {
+			server.listen(0, HOST, () => {
 				server.off("error", reject);
 				this.port = (server.address() as AddressInfo).port;
 				this.acceptWindows(server);
@@ -168,7 +159,7 @@ export class ContentServer {
 
 		this.app.get("/view/:actionId/", async (req, res) => {
 			const { actionId } = req.params;
-			const page = this.options.pages.getPage(actionId);
+			const page = this.pages.getPage(actionId);
 			if (!page) {
 				res.status(404).send("Action not found.");
 				return;
@@ -182,7 +173,7 @@ export class ContentServer {
 		});
 
 		this.app.get<{ actionId: string; asset: string[] }>("/view/:actionId/*asset", async (req, res) => {
-			const page = this.options.pages.getPage(req.params.actionId);
+			const page = this.pages.getPage(req.params.actionId);
 			await sendAsset(res, page, req.params.asset);
 		});
 	}

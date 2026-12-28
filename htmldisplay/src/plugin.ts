@@ -7,7 +7,7 @@ import { ContentServer } from "./server/content-server";
 streamDeck.logger.setLevel("info");
 
 const pages = new ConfiguredPages();
-const server = new ContentServer({ pages });
+const server = new ContentServer(pages);
 
 streamDeck.actions.registerAction(new HtmlAction(server, pages));
 streamDeck.actions.registerAction(new MarkdownAction(server, pages));

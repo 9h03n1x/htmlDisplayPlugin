@@ -7,12 +7,12 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { WebSocket } from "ws";
 import { ConfiguredPages } from "../src/content/configured-pages";
 import { createHtmlPage } from "../src/content/html-page";
-import { ContentServer, type ContentServerOptions } from "../src/server/content-server";
+import { ContentServer } from "../src/server/content-server";
 import { createTempDir } from "./temp-dir";
 
-async function startServer(options: Partial<ContentServerOptions> = {}) {
+async function startServer() {
 	const pages = new ConfiguredPages();
-	const server = new ContentServer({ pages, ...options });
+	const server = new ContentServer(pages);
 	await server.start();
 	onTestFinished(() => server.stop());
 	return { pages, server };
@@ -128,26 +128,6 @@ describe("start", () => {
 		const url = server.getPageUrl("a");
 		await Promise.all([server.start(), server.start()]);
 		expect(server.getPageUrl("a")).toBe(url);
-	});
-
-	it("rejects when the port is in use, and starts after the port is free", async () => {
-		const first = await startServer();
-		const port = Number(new URL(first.server.getPageUrl("a")).port);
-		const second = new ContentServer({ pages: first.pages, port });
-		onTestFinished(() => second.stop());
-		await expect(second.start()).rejects.toMatchObject({ code: "EADDRINUSE" });
-		await first.server.stop();
-		await second.start();
-		expect(second.getPageUrl("a")).toContain(`:${port}/`);
-	});
-
-	it("protects the routes of other modules", async () => {
-		const { server } = await startServer({
-			registerRoutes: (app) => app.get("/extra", (_req, res) => void res.send("ok"))
-		});
-		const url = server.getPageUrl("a");
-		expect(await rawStatus(url, "/extra")).toBe(200);
-		expect(await rawStatus(url, "/extra", { host: "evil.example" })).toBe(403);
 	});
 });
 
